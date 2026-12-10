@@ -15,6 +15,7 @@ terraform {
 
 provider "azurerm" {
   features {}
+  resource_provider_registrations = "none"
   # When null, the provider reads ARM_SUBSCRIPTION_ID from the environment.
   subscription_id = var.subscription_id
 }

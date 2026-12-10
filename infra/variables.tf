@@ -18,25 +18,25 @@ variable "project" {
 variable "location" {
   description = "Region for the resource group, App Service and PostgreSQL."
   type        = string
-  default     = "eastus2"
+  default     = "eastasia"
 }
 
 variable "static_web_app_location" {
   description = "Region for the Static Web App. Only some regions are allowed: westus2, centralus, eastus2, westeurope, eastasia."
   type        = string
-  default     = "eastus2"
+  default     = "eastasia"
 }
 
 variable "app_service_sku" {
-  description = "App Service plan SKU."
+  description = "App Service plan SKU. F1 avoids the dedicated B1 quota requirement."
   type        = string
-  default     = "B1"
+  default     = "F1"
 }
 
 variable "postgres_sku" {
-  description = "PostgreSQL Flexible Server SKU (Burstable B1ms is the cheapest)."
+  description = "PostgreSQL Flexible Server SKU (B_Standard_B2s is the default Burstable SKU)."
   type        = string
-  default     = "B_Standard_B1ms"
+  default     = "B_Standard_B2s"
 }
 
 variable "postgres_version" {
