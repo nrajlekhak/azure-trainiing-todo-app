@@ -1,0 +1,9 @@
+# Copy to terraform.tfvars and adjust. terraform.tfvars is git-ignored.
+
+# subscription_id         = "00000000-0000-0000-0000-000000000000"
+project                 = "todo"
+location                = "eastus2"
+static_web_app_location = "eastus2"
+
+# Uncomment to allow psql from your machine (curl -s ifconfig.me)
+# client_ip_address = "203.0.113.10"
