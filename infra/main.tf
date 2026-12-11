@@ -99,10 +99,10 @@ resource "azurerm_linux_web_app" "api" {
   tags                = var.tags
 
   site_config {
-    always_on                         = true
+    always_on                         = var.app_service_sku != "F1"
     app_command_line                  = "npm start"
-    health_check_path                 = "/health"
-    health_check_eviction_time_in_min = 5
+    health_check_path                 = var.app_service_sku != "F1" ? "/health" : null
+    health_check_eviction_time_in_min = var.app_service_sku != "F1" ? 5 : null
     ftps_state                        = "Disabled"
     minimum_tls_version               = "1.2"
 

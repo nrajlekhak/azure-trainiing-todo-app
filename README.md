@@ -2,12 +2,12 @@
 
 A small todo app used to demonstrate three Azure services, all created with Terraform:
 
-| Layer    | Code        | Azure service                                   |
-| -------- | ----------- | ----------------------------------------------- |
-| Frontend | `apps/web`  | **Static Web Apps** (Free) – React + Vite       |
-| Backend  | `apps/api`  | **App Service** (Linux, B1) – Node.js + Express |
-| Database | –           | **Azure Database for PostgreSQL – Flexible Server** (Burstable B1ms) |
-| IaC      | `infra`     | Terraform (`azurerm` 4.x)                       |
+| Layer    | Code       | Azure service                                                  |
+| -------- | ---------- | -------------------------------------------------------------- |
+| Frontend | `apps/web` | **Static Web Apps** (Free) – React + Vite                      |
+| Backend  | `apps/api` | **App Service** (Linux, F1 Free) – Node.js + Express           |
+| Database | –          | **Azure Database for PostgreSQL – Flexible Server** (Burstable B2s) |
+| IaC      | `infra`    | Terraform (`azurerm` 4.x)                                      |
 
 ```
  Browser ──► Static Web App (React)          https://stapp-<name>.azurestaticapps.net
@@ -67,10 +67,10 @@ cd ..
 What Terraform creates in `rg-todo-<suffix>`:
 
 - `psql-…` PostgreSQL Flexible Server, plus a `todos` database and firewall rules
-- `asp-…` App Service plan (Linux B1) and `app-…-api` Web App (Node 22 LTS) with:
+- `asp-…` App Service plan (Linux F1 Free) and `app-…-api` Web App (Node 22 LTS) with:
   - app settings `PGHOST`, `PGUSER`, `PGPASSWORD`, … (read by the API as environment variables)
   - `CORS_ORIGIN` set to the Static Web App URL
-  - a health check on `/health`
+  - Always On and the platform health check disabled on the Free tier
 - `stapp-…` Static Web App (Free)
 
 ## 3. Deploy the code
@@ -112,13 +112,13 @@ The `todos` table is created automatically when the API starts.
 
 ## Troubleshooting
 
-- **`apply` fails with a quota error or "location is restricted"** (common on free, trial or sponsored subscriptions): set `location` to another region in `infra/terraform.tfvars` and run `terraform apply` again.
+- **`apply` fails with `SkuNotAvailable` or "location is restricted"**: choose a region and SKU supported by Azure. A quota error reporting a limit of `0` is subscription-specific; changing regions might not resolve it, so request a quota increase or use a subscription with available quota.
 - **The API's `/health` returns `degraded`**: check the app settings in the portal (Web App → Environment variables) and the PostgreSQL firewall rules, then look at the logs with `az webapp log tail`.
 - **The UI shows a CORS or "Failed to fetch" error**: `CORS_ORIGIN` on the Web App must equal the SWA URL exactly, and the UI must have been built with the correct `VITE_API_URL` (rerun `deploy-web.sh`).
 
 ## Cost and clean-up
 
-At list prices this setup costs roughly **$13/month for App Service B1 plus about $15–20/month for PostgreSQL B1ms with 32 GB storage**. The Static Web App is free. Destroy everything after the session:
+The App Service plan uses the Free tier, which has shared compute and CPU limits. PostgreSQL B2s and storage incur region-dependent charges; check current pricing before applying. The Static Web App is free. Destroy everything after the session:
 
 ```bash
 terraform -chdir=infra destroy
